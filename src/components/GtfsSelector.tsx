@@ -4,6 +4,7 @@ import { transportDataGouvFr } from '../sources/transport-data-gouv-fr';
 import { mobilityDataCsv } from '../sources/mobility-data-csv';
 import { DropZone } from './DropZone';
 import { SourceSearch } from './SourceSearch';
+import { UrlInput } from './UrlInput';
 
 export interface GtfsSelectorProps {
   /** Called when a GTFS source is selected (file dropped or URL picked) */
@@ -19,7 +20,7 @@ export interface GtfsSelectorProps {
   className?: string;
 }
 
-type Tab = 'file' | string;
+type Tab = 'file' | 'url' | string;
 
 export function GtfsSelector({
   onSelect,
@@ -53,6 +54,13 @@ export function GtfsSelector({
     [onSelect],
   );
 
+  const handleUrlSubmit = useCallback(
+    (url: string, title: string) => {
+      onSelect({ type: 'url', url, title });
+    },
+    [onSelect],
+  );
+
   const prefix = styled ? 'rgs' : '';
   const cls = (name: string) => (styled ? name : '');
 
@@ -66,6 +74,14 @@ export function GtfsSelector({
           onClick={() => setActiveTab('file')}
         >
           Import file
+        </button>
+        <button
+          className={`${cls('rgs-selector__tab')} ${activeTab === 'url' ? cls('rgs-selector__tab--active') : ''}`}
+          role="tab"
+          aria-selected={activeTab === 'url'}
+          onClick={() => setActiveTab('url')}
+        >
+          Enter URL
         </button>
         {allSources.map((source) => (
           <button
@@ -83,6 +99,8 @@ export function GtfsSelector({
       <div className={cls('rgs-selector__panel')} role="tabpanel">
         {activeTab === 'file' ? (
           <DropZone onFile={handleFile} />
+        ) : activeTab === 'url' ? (
+          <UrlInput onSubmit={handleUrlSubmit} />
         ) : (
           (() => {
             const source = allSources.find((s) => s.id === activeTab);

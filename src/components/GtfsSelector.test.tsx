@@ -22,6 +22,7 @@ describe('GtfsSelector', () => {
 
     expect(screen.getByTestId('gtfs-selector')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Import file' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Enter URL' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Test' })).toBeInTheDocument();
   });
 
@@ -90,5 +91,31 @@ describe('GtfsSelector', () => {
   it('applies custom className', () => {
     render(<GtfsSelector onSelect={vi.fn()} sources={[]} className="my-custom" />);
     expect(screen.getByTestId('gtfs-selector').className).toContain('my-custom');
+  });
+
+  it('shows URL input panel when Enter URL tab clicked', async () => {
+    const user = userEvent.setup();
+    render(<GtfsSelector onSelect={vi.fn()} sources={[testSource]} />);
+
+    await user.click(screen.getByRole('tab', { name: 'Enter URL' }));
+
+    expect(screen.getByTestId('url-input-form')).toBeInTheDocument();
+    expect(screen.getByTestId('url-input')).toBeInTheDocument();
+  });
+
+  it('calls onSelect with url result on URL submit', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(<GtfsSelector onSelect={onSelect} sources={[testSource]} />);
+
+    await user.click(screen.getByRole('tab', { name: 'Enter URL' }));
+    await user.type(screen.getByTestId('url-input'), 'https://example.com/gtfs.zip');
+    await user.click(screen.getByRole('button', { name: 'Load GTFS' }));
+
+    expect(onSelect).toHaveBeenCalledWith({
+      type: 'url',
+      url: 'https://example.com/gtfs.zip',
+      title: 'gtfs',
+    });
   });
 });
